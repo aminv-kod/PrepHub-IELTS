@@ -1,0 +1,10 @@
+{
+  "projectId": "examflow-prod",
+  "appId": "1:830368501510:web:1dc5f6c126f537e5791887",
+  "apiKey": "AIzaSyB_JJxEZZ9ds17v7c4Bgl4YPV9nWHq6_3A",
+  "authDomain": "examflow-prod.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-592934f4-bd27-40f6-95dd-77e581e531aa",
+  "storageBucket": "examflow-prod.firebasestorage.app",
+  "messagingSenderId": "830368501510",
+  "measurementId": ""
+}

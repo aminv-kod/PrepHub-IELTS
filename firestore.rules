@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        request.auth.token.email == "aminovs103@gmail.com"
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.studentId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() > 0 && data.uid.size() < 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() < 100 &&
+             data.displayName is string && data.displayName.size() > 0 && data.displayName.size() < 100 &&
+             data.role in ['admin', 'student'] &&
+             data.createdAt is string;
+    }
+
+    function isValidTest(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() < 100 &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             (!('description' in data) || (data.description is string && data.description.size() < 2000)) &&
+             data.createdAt is string &&
+             data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() < 100 &&
+             data.listening is map &&
+             data.reading is map &&
+             data.writing is map;
+    }
+
+    function isValidResult(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() < 100 &&
+             data.testId is string && data.testId.size() > 0 && data.testId.size() < 100 &&
+             data.studentId is string && data.studentId.size() > 0 && data.studentId.size() < 100 &&
+             data.studentName is string && data.studentName.size() > 0 && data.studentName.size() < 100 &&
+             data.submittedAt is string &&
+             data.answers is map &&
+             data.status in ['pending_writing_grade', 'graded'] &&
+             (!('scores' in data) || data.scores is map);
+    }
+
+    function isValidQuestionBankItem(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() < 100 &&
+             (!('name' in data) || (data.name is string && data.name.size() < 200)) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             (!('description' in data) || (data.description is string && data.description.size() < 2000)) &&
+             data.sectionType in ['listening', 'reading', 'writing'] &&
+             (!('passage' in data) || (data.passage is string && data.passage.size() < 50000)) &&
+             (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() < 1000)) &&
+             data.questions is list &&
+             data.createdAt is string &&
+             data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() < 100;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'student' || isAdmin());
+      allow update: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /tests/{testId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidTest(request.resource.data);
+      allow update: if isAdmin() && isValidTest(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /results/{resultId} {
+      allow read: if true;
+      allow create: if isValidResult(request.resource.data);
+      allow update: if isAdmin() && isValidResult(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /questionBank/{itemId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidQuestionBankItem(request.resource.data);
+      allow update: if isAdmin() && isValidQuestionBankItem(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

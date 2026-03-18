@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the platform (admin or student).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "student"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Test": {
+      "title": "Test",
+      "description": "An IELTS mock test.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "listening": { "$ref": "#/entities/Section" },
+        "reading": { "$ref": "#/entities/Section" },
+        "writing": { "$ref": "#/entities/Section" }
+      },
+      "required": ["id", "title", "createdAt", "createdBy", "listening", "reading", "writing"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "A section of a test.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "questions": {
+          "type": "array",
+          "items": { "$ref": "#/entities/Question" }
+        }
+      },
+      "required": ["title", "questions"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A question within a test section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["multiple_choice", "fill_blank", "essay"] },
+        "text": { "type": "string" },
+        "options": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "correctAnswer": { "type": "string" }
+      },
+      "required": ["id", "type", "text"]
+    },
+    "Result": {
+      "title": "Result",
+      "description": "A student's test result.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "testId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "answers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "scores": {
+          "type": "object",
+          "properties": {
+            "listening": { "type": "number" },
+            "reading": { "type": "number" },
+            "writing": { "type": "number" },
+            "overall": { "type": "number" }
+          }
+        },
+        "status": { "type": "string", "enum": ["pending_writing_grade", "graded"] }
+      },
+      "required": ["id", "testId", "studentId", "studentName", "submittedAt", "answers", "status"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profiles and roles."
+    },
+    "tests/{testId}": {
+      "schema": { "$ref": "#/entities/Test" },
+      "description": "Stores IELTS mock tests."
+    },
+    "results/{resultId}": {
+      "schema": { "$ref": "#/entities/Result" },
+      "description": "Stores student test results."
+    }
+  }
+}

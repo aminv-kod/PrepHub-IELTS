@@ -1,0 +1,5 @@
+{
+  "name": "IELTS Mock Test Platform",
+  "description": "A platform for taking and administering IELTS mock tests, including Listening, Reading, and Writing sections.",
+  "requestFramePermissions": []
+}
